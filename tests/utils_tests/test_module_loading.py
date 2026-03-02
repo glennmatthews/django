@@ -136,9 +136,14 @@ class ModuleImportTests(SimpleTestCase):
         # Test exceptions raised
         with self.assertRaises(ImportError):
             import_string("no_dots_in_path")
+
         msg = 'Module "utils_tests" does not define a "unexistent" attribute'
         with self.assertRaisesMessage(ImportError, msg):
             import_string("utils_tests.unexistent")
+
+        # #36956 - AttributeError unrelated to the requested attribute is not masked as an ImportError
+        with self.assertRaises(AttributeError):
+            import_string("utils_tests.test_module.yet_another_bad_module.content")
 
 
 @modify_settings(INSTALLED_APPS={"append": "utils_tests.test_module"})
